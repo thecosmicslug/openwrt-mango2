@@ -1,0 +1,7 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+
+start() {
+	ACTION=sync /etc/rc.button/BTN_0
+}

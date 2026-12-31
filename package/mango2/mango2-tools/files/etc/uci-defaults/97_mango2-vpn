@@ -1,0 +1,106 @@
+#!/bin/sh
+
+. /lib/functions.sh
+
+new_vpn=0
+network_changed=0
+
+if ! uci -q get network.vpn >/dev/null 2>&1; then
+	uci set network.vpn=interface || exit 1
+	uci set network.vpn.proto=none || exit 1
+	uci set network.vpn.device=tun0 || exit 1
+	new_vpn=1
+	network_changed=1
+elif [ "$(uci -q get network.vpn.device)" != tun0 ] &&
+	[ "$(uci -q get network.vpn.ifname)" != tun0 ]; then
+	logger -t mango2-vpn "network.vpn exists but is not attached to tun0"
+	exit 1
+fi
+
+if [ -z "$(uci -q get network.vpn.description)" ]; then
+	uci set network.vpn.description='VPN Tunnel' || exit 1
+	network_changed=1
+fi
+
+if [ "$network_changed" = 1 ]; then
+	uci commit network || exit 1
+fi
+
+vpn_zone=
+find_vpn_zone() {
+	local section="$1" name
+
+	config_get name "$section" name
+	[ "$name" = vpn ] && vpn_zone="$section"
+}
+
+lan_to_vpn=
+find_lan_to_vpn() {
+	local section="$1" src dest
+
+	config_get src "$section" src
+	config_get dest "$section" dest
+	[ "$src" = lan ] && [ "$dest" = vpn ] && lan_to_vpn="$section"
+}
+
+zone_has_vpn=0
+check_zone_network() {
+	[ "$1" = vpn ] && zone_has_vpn=1
+}
+
+firewall_changed=0
+config_load firewall
+config_foreach find_vpn_zone zone
+
+if [ -z "$vpn_zone" ]; then
+	vpn_zone="$(uci add firewall zone)" || exit 1
+	uci set "firewall.$vpn_zone.name=vpn" || exit 1
+	uci set "firewall.$vpn_zone.input=REJECT" || exit 1
+	uci set "firewall.$vpn_zone.output=ACCEPT" || exit 1
+	uci set "firewall.$vpn_zone.forward=REJECT" || exit 1
+	uci set "firewall.$vpn_zone.masq=1" || exit 1
+	uci set "firewall.$vpn_zone.mtu_fix=1" || exit 1
+	firewall_changed=1
+else
+	if [ -z "$(uci -q get "firewall.$vpn_zone.masq")" ]; then
+		uci set "firewall.$vpn_zone.masq=1" || exit 1
+		firewall_changed=1
+	fi
+	zone_has_vpn=0
+	config_list_foreach "$vpn_zone" network check_zone_network
+fi
+
+if [ "$zone_has_vpn" != 1 ]; then
+	uci add_list "firewall.$vpn_zone.network=vpn" || exit 1
+	firewall_changed=1
+fi
+
+config_foreach find_lan_to_vpn forwarding
+if [ -z "$lan_to_vpn" ]; then
+	lan_to_vpn="$(uci add firewall forwarding)" || exit 1
+	uci set "firewall.$lan_to_vpn.src=lan" || exit 1
+	uci set "firewall.$lan_to_vpn.dest=vpn" || exit 1
+	firewall_changed=1
+fi
+
+switch_mode=vpn
+if [ -r /etc/switch_mode ]; then
+	switch_mode="$(cat /etc/switch_mode)" || exit 1
+fi
+
+if [ "$new_vpn" = 1 ] && [ "$switch_mode" = vpn ]; then
+	if uci -q get firewall.mango2_vpn_lock >/dev/null 2>&1; then
+		logger -t mango2-vpn "firewall.mango2_vpn_lock already exists; not overwriting it"
+		exit 1
+	fi
+	uci set firewall.mango2_vpn_lock=rule || exit 1
+	uci set firewall.mango2_vpn_lock.name='Mango2 VPN-only lock' || exit 1
+	uci set firewall.mango2_vpn_lock.src=lan || exit 1
+	uci set firewall.mango2_vpn_lock.dest=wan || exit 1
+	uci set firewall.mango2_vpn_lock.target=REJECT || exit 1
+	firewall_changed=1
+fi
+
+[ "$firewall_changed" = 0 ] || uci commit firewall || exit 1
+
+exit 0

@@ -106,7 +106,7 @@ make "$@" || make "$@" || make -j1 V=s
 ls -l bin/targets/ramips/mt7621/*gl-mg1300*
 MANIFEST=$(ls bin/targets/ramips/mt7621/*gl-mg1300.manifest)
 for p in \
-	openvpn-openssl kmod-ovpn-backports luci-app-openvpn wireguard-tools kmod-wireguard \
+	openvpn-openssl kmod-ovpn-backports luci-app-openvpn luci-ssl wireguard-tools kmod-wireguard \
 	openssh-sftp-server nano htop iperf3 \
 	kmod-usb-storage kmod-usb-storage-uas kmod-scsi-core \
 	kmod-fs-ext4 kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-nls-utf8 block-mount \
