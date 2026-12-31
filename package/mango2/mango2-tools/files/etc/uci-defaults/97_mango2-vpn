@@ -83,7 +83,7 @@ if [ -z "$lan_to_vpn" ]; then
 	firewall_changed=1
 fi
 
-switch_mode=vpn
+switch_mode=wifi
 if [ -r /etc/switch_mode ]; then
 	switch_mode="$(cat /etc/switch_mode)" || exit 1
 fi

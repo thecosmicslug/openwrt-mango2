@@ -11,7 +11,7 @@
 - **[OpenWrt's own kernel modules](mango2/README.md#packages-and-kernel-modules)** fit; packages install with `apk`
 - **[Online upgrade](https://github.com/AIMutant/travelwrt/blob/main/docs/10-online-upgrade.md)** with [signed releases](https://github.com/AIMutant/travelwrt/blob/main/docs/10-online-upgrade.md#signed-releases)
 - **[Self-test and hardware test](https://github.com/AIMutant/travelwrt/blob/main/docs/04-test.md)** on the router
-- **[Physical slide switch](mango2/README.md#slide-switch-and-vpn)** for a VPN-only lock or 2.4 GHz Wi-Fi toggle
+- **[Slide switch and reset button](mango2/README.md#slide-switch-and-vpn)** with Wi-Fi AP mode as the default
 - **[Crash log](mango2/README.md#crash-log)** that survives a restart
 
 ## Which image

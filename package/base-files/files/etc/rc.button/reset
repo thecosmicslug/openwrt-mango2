@@ -2,6 +2,11 @@
 
 . /lib/functions.sh
 
+if [ -r /usr/lib/mango2/reset-button.sh ]; then
+	. /usr/lib/mango2/reset-button.sh
+	return $?
+fi
+
 OVERLAY="$( grep ' /overlay ' /proc/mounts )"
 
 case "$ACTION" in
