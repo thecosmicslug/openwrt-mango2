@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mango2-tools
-PKG_RELEASE:=6
+PKG_RELEASE:=7
 PKG_LICENSE:=GPL-2.0-only
 # in the target packages of this build: the openwrt-mango2 feed and the ImageBuilder carry them
 PKG_FLAGS:=nonshared
@@ -44,7 +44,7 @@ define Package/mango2-tools/install
 	$(INSTALL_BIN) ./files/etc/uci-defaults/98_mango2-lan-ipv6 $(1)/etc/uci-defaults/98_mango2-lan-ipv6
 	$(INSTALL_CONF) ./files/etc/switch_mode $(1)/etc/switch_mode
 	$(INSTALL_BIN) ./files/usr/lib/mango2/reset-button.sh $(1)/usr/lib/mango2/
-	$(INSTALL_DATA) ./files/usr/lib/mango2/switch-leds.sh $(1)/usr/lib/mango2/
+	$(INSTALL_DATA) ./files/usr/lib/mango2/switch-leds.sh ./files/usr/lib/mango2/switch-state.sh $(1)/usr/lib/mango2/
 	# the names of earlier images, for one more series
 	$(LN) mango2-selftest $(1)/usr/sbin/mg1300-selftest
 	$(LN) mango2-hwtest $(1)/usr/sbin/mg1300-hwtest

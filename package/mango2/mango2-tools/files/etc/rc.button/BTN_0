@@ -2,6 +2,7 @@
 
 . /lib/functions.sh
 . /usr/lib/mango2/switch-leds.sh
+. /usr/lib/mango2/switch-state.sh
 
 log_error() {
 	logger -t switch-mode "ERROR: $*"
@@ -91,10 +92,7 @@ case "$ACTION" in
 	pressed) state=1 ;;
 	released) state=0 ;;
 	sync)
-		switch_level=
-		if [ -r /sys/kernel/debug/gpio ]; then
-			switch_level="$(awk '$1 == "gpio-16" && $0 ~ /\(switch[[:space:]]*\)/ { print $NF }' /sys/kernel/debug/gpio)"
-		fi
+		switch_level="$(mango2_switch_level)"
 		case "$switch_level" in
 			lo) state=1 ;;
 			hi) state=0 ;;
