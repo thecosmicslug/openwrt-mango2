@@ -30,7 +30,7 @@
 1. **[Back up](https://github.com/AIMutant/travelwrt/blob/main/docs/01-backup.md)** the original firmware.
 2. **[Download](https://github.com/AIMutant/travelwrt/blob/main/docs/02-download.md)** an image from the [releases](../../releases) and check its signature.
 3. **[Flash](https://github.com/AIMutant/travelwrt/blob/main/docs/03-flash.md)** it without keeping the old settings.
-4. **Open the router:** `http://192.168.1.1` with plain OpenWrt, `http://192.168.8.1` with TravelWrt, and set a password.
+4. **Open the router:** `http://192.168.8.1` with either image, and set a password.
 5. **[Test](https://github.com/AIMutant/travelwrt/blob/main/docs/04-test.md)** the router with `mango2-selftest` (`mg1300-selftest` in images up to mango2.4).
 
 ## Documentation

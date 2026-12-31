@@ -14,10 +14,12 @@ Everything is in the commits on top of the OpenWrt tag; `git log v25.12.7..` lis
 | mt76: configurable TX power ceiling | module parameter `max_txpower`, for the 25 dBm of GL's firmware | off |
 | mt76: restore VHT MPDUs and HT A-MSDU | the frame sizes GL's firmware advertises on the same chip | on |
 | ramips: crash log in RAM | 64 KB of RAM keep the kernel's last messages over a warm restart (`kmod-ramoops`), see [Crash log](#crash-log) | on |
+| mango2: default image packages | OpenVPN with DCO and LuCI app, WireGuard, OpenSSH SFTP server, nano, htop and iperf3 | on |
+| mango2: USB storage and tethering | ext4/FAT32 USB storage (including UAS) and Android USB tethering (RNDIS, CDC Ethernet and NCM) | on |
 | mango2: packages | `mango2-selftest`, `mango2-hwtest`, `mango2-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
 | mango2: build, tests, CI | `mango2/build.sh`, `mango2/travelwrt.sh` (the TravelWrt image), GitHub Actions; OpenWrt's own workflows removed | – |
 
-The rest is OpenWrt as released, including the defaults: **the router is at `192.168.1.1`** (GL's firmware uses `192.168.8.1`), Wi-Fi is off until you set it up.
+The rest is OpenWrt as released, including the defaults: **the router is at `192.168.8.1`** (as in GL's firmware), Wi-Fi is off until you set it up.
 
 ## Files of a release
 

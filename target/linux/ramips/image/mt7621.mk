@@ -1564,7 +1564,12 @@ define Device/glinet_gl-mg1300
   DEVICE_VENDOR := GL.iNet
   DEVICE_MODEL := GL-MG1300
   KERNEL_IN_UBI := 1
-  DEVICE_PACKAGES := kmod-mt7615-firmware kmod-ramoops kmod-usb3 -uboot-envtools
+  DEVICE_PACKAGES := kmod-mt7615-firmware kmod-ramoops kmod-usb3 -uboot-envtools \
+	openvpn-openssl kmod-ovpn-backports luci-app-openvpn \
+	wireguard-tools kmod-wireguard openssh-sftp-server \
+	nano htop iperf3 \
+	kmod-usb-storage kmod-usb-storage-uas kmod-fs-ext4 kmod-fs-vfat block-mount \
+	kmod-usb-net-rndis kmod-usb-net-cdc-ether kmod-usb-net-cdc-ncm
 endef
 TARGET_DEVICES += glinet_gl-mg1300
 

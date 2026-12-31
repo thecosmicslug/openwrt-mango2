@@ -40,7 +40,14 @@ cat > .config <<-CFG
 	CONFIG_TARGET_ramips=y
 	CONFIG_TARGET_ramips_mt7621=y
 	CONFIG_TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300=y
+	CONFIG_IMAGEOPT=y
+	CONFIG_PREINITOPT=y
+	CONFIG_TARGET_DEFAULT_LAN_IP_FROM_PREINIT=y
+	CONFIG_TARGET_PREINIT_IP="192.168.8.1"
+	CONFIG_TARGET_PREINIT_BROADCAST="192.168.8.255"
 	CONFIG_PACKAGE_luci=y
+	CONFIG_PACKAGE_openvpn-openssl=y
+	CONFIG_OPENVPN_openssl_ENABLE_DCO=y
 	CONFIG_PACKAGE_mango2-tools=y
 	CONFIG_PACKAGE_gl-upgrade=y
 	CONFIG_PACKAGE_luci-app-gl-upgrade=y
@@ -73,9 +80,16 @@ if [ -n "${MG1300_CCACHE_DIR:-}" ] || [ -n "${MG1300_DL_DIR:-}" ]; then echo "CO
 [ -z "${MG1300_DL_DIR:-}" ] || printf 'CONFIG_DOWNLOAD_FOLDER="%s"\n' "$MG1300_DL_DIR" >> .config
 
 make defconfig
-for o in TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed COLLECT_KERNEL_DEBUG BPF_TOOLCHAIN_NONE $FULL_OPTS; do
+for o in \
+	TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 \
+	IMAGEOPT PREINITOPT TARGET_DEFAULT_LAN_IP_FROM_PREINIT \
+	PACKAGE_openvpn-openssl OPENVPN_openssl_ENABLE_DCO \
+	PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed \
+	COLLECT_KERNEL_DEBUG BPF_TOOLCHAIN_NONE $FULL_OPTS; do
 	grep -q "^CONFIG_$o=y" .config || { echo "CONFIG_$o got lost in make defconfig" >&2; exit 1; }
 done
+grep -Fxq 'CONFIG_TARGET_PREINIT_IP="192.168.8.1"' .config || { echo "default LAN IP got lost in make defconfig" >&2; exit 1; }
+grep -Fxq 'CONFIG_TARGET_PREINIT_BROADCAST="192.168.8.255"' .config || { echo "preinit broadcast got lost in make defconfig" >&2; exit 1; }
 grep -q "^# CONFIG_KERNEL_KALLSYMS is not set" .config || { echo "CONFIG_KERNEL_KALLSYMS got switched on" >&2; exit 1; }
 
 # mango2-feed carries the kernel hash and the feed: built anew each time (nothing else tells
@@ -90,6 +104,15 @@ make download "$@" || make download -j1 V=s
 # takes hours
 make "$@" || make "$@" || make -j1 V=s
 ls -l bin/targets/ramips/mt7621/*gl-mg1300*
+MANIFEST=$(ls bin/targets/ramips/mt7621/*gl-mg1300.manifest)
+for p in \
+	openvpn-openssl kmod-ovpn-backports luci-app-openvpn wireguard-tools kmod-wireguard \
+	openssh-sftp-server nano htop iperf3 \
+	kmod-usb-storage kmod-usb-storage-uas kmod-scsi-core \
+	kmod-fs-ext4 kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-nls-utf8 block-mount \
+	kmod-usb-net kmod-usb-net-rndis kmod-usb-net-cdc-ether kmod-usb-net-cdc-ncm; do
+	grep -q "^$p - " "$MANIFEST" || { echo "$p is missing from the image" >&2; exit 1; }
+done
 [ "${MANGO2_FULL:-0}" != 1 ] || ls -l bin/targets/ramips/mt7621/*imagebuilder* bin/targets/ramips/mt7621/*sdk*
 # the hash of the kernel configuration: the same as in OpenWrt's release means its kernel modules fit
 KERNEL=$(sed -n 's/^kernel - //p' bin/targets/ramips/mt7621/*gl-mg1300.manifest)
