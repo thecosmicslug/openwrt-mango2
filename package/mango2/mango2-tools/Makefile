@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mango2-tools
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 PKG_LICENSE:=GPL-2.0-only
 # in the target packages of this build: the openwrt-mango2 feed and the ImageBuilder carry them
 PKG_FLAGS:=nonshared

@@ -27,6 +27,11 @@ GPIO
 is "$(read_state)" lo "Linux 6.12 debugfs format"
 
 cat > "$T/gpio" <<'GPIO'
+ gpio-528  (                    |switch              ) in  lo IRQ ACTIVE LOW
+GPIO
+is "$(read_state)" lo "consumer label after separator and global GPIO offset"
+
+cat > "$T/gpio" <<'GPIO'
 gpio-16 (switch              ) in hi IRQ
 GPIO
 is "$(read_state)" hi "legacy debugfs format"
