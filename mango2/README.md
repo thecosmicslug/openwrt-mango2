@@ -16,6 +16,7 @@ Everything is in the commits on top of the OpenWrt tag; `git log v25.12.7..` lis
 | ramips: crash log in RAM | 64 KB of RAM keep the kernel's last messages over a warm restart (`kmod-ramoops`), see [Crash log](#crash-log) | on |
 | mango2: default image packages | OpenVPN with DCO and LuCI app, LuCI HTTPS (`luci-ssl`), WireGuard, OpenSSH SFTP server, nano, htop and iperf3 | on |
 | mango2: USB storage and tethering | ext4/FAT32 USB storage (including UAS) and Android USB tethering (RNDIS, CDC Ethernet and NCM) | on |
+| mango2: LAN IPv6 defaults | IPv6 addressing, delegation, router advertisements, DHCPv6 and NDP disabled on LAN | on |
 | mango2: packages | `mango2-selftest`, `mango2-hwtest`, `mango2-usb-power` (`mango2-tools`); online upgrade `gl-upgrade` with the page **System ➔ Updates**; `mango2-feed`, see below | upgrade off |
 | mango2: build, tests, CI | `mango2/build.sh`, `mango2/travelwrt.sh` (the TravelWrt image), GitHub Actions; OpenWrt's own workflows removed | – |
 

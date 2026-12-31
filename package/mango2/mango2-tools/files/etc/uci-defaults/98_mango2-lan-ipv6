@@ -1,0 +1,44 @@
+#!/bin/sh
+
+system_section='system.@system[0]'
+defaults_version="$(uci -q get "$system_section.mango2_lan_ipv6_defaults")"
+[ "$defaults_version" = 1 ] && exit 0
+
+set_option() {
+	uci set "$1=$2" || {
+		logger -t mango2-lan-ipv6 "could not set $1"
+		exit 1
+	}
+}
+
+set_option network.lan.ipv6 0
+set_option network.lan.delegate 0
+
+for option in ip6assign ip6class ip6hint ip6ifaceid ip6addr ip6gw ip6prefix; do
+	if uci -q get "network.lan.$option" >/dev/null 2>&1; then
+		uci -q delete "network.lan.$option" || {
+			logger -t mango2-lan-ipv6 "could not delete network.lan.$option"
+			exit 1
+		}
+	fi
+done
+
+set_option dhcp.lan.dhcpv6 disabled
+set_option dhcp.lan.ra disabled
+set_option dhcp.lan.ndp disabled
+
+uci commit network || {
+	logger -t mango2-lan-ipv6 "could not commit the network configuration"
+	exit 1
+}
+uci commit dhcp || {
+	logger -t mango2-lan-ipv6 "could not commit the DHCP configuration"
+	exit 1
+}
+set_option "$system_section.mango2_lan_ipv6_defaults" 1
+uci commit system || {
+	logger -t mango2-lan-ipv6 "could not commit the defaults marker"
+	exit 1
+}
+
+exit 0
