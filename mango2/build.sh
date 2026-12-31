@@ -46,6 +46,8 @@ cat > .config <<-CFG
 	CONFIG_TARGET_PREINIT_IP="192.168.8.1"
 	CONFIG_TARGET_PREINIT_BROADCAST="192.168.8.255"
 	CONFIG_PACKAGE_luci=y
+	CONFIG_PACKAGE_luci-app-sqm=y
+	CONFIG_PACKAGE_tcpdump=y
 	CONFIG_PACKAGE_openvpn-openssl=y
 	CONFIG_OPENVPN_openssl_ENABLE_DCO=y
 	CONFIG_PACKAGE_mango2-tools=y
@@ -83,6 +85,7 @@ make defconfig
 for o in \
 	TARGET_ramips_mt7621_DEVICE_glinet_gl-mg1300 \
 	IMAGEOPT PREINITOPT TARGET_DEFAULT_LAN_IP_FROM_PREINIT \
+	PACKAGE_luci-app-sqm PACKAGE_tcpdump \
 	PACKAGE_openvpn-openssl OPENVPN_openssl_ENABLE_DCO \
 	PACKAGE_mango2-tools PACKAGE_luci-app-gl-upgrade PACKAGE_mango2-feed \
 	COLLECT_KERNEL_DEBUG BPF_TOOLCHAIN_NONE $FULL_OPTS; do
@@ -106,7 +109,9 @@ make "$@" || make "$@" || make -j1 V=s
 ls -l bin/targets/ramips/mt7621/*gl-mg1300*
 MANIFEST=$(ls bin/targets/ramips/mt7621/*gl-mg1300.manifest)
 for p in \
-	openvpn-openssl kmod-ovpn-backports luci-app-openvpn luci-ssl wireguard-tools kmod-wireguard \
+	openvpn-openssl kmod-ovpn-backports luci-app-openvpn luci-ssl luci-app-sqm sqm-scripts tcpdump \
+	kmod-sched-core kmod-sched-cake kmod-ifb kmod-ipt-core kmod-ipt-ipopt iptables-mod-ipopt \
+	wireguard-tools kmod-wireguard \
 	openssh-sftp-server nano htop iperf3 \
 	kmod-usb-storage kmod-usb-storage-uas kmod-scsi-core \
 	kmod-fs-ext4 kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-nls-utf8 block-mount \
